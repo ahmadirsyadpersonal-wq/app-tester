@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>18-Month College Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 flex flex-col min-h-screen pb-24">
+
+    <header class="bg-blue-600 text-white px-4 py-5 shadow-md sticky top-0 z-50 rounded-b-2xl">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <div>
+                <h1 class="text-xl font-bold tracking-wide" id="txt-title">College Attendance Log</h1>
+                <p class="text-xs text-blue-200"><span id="txt-subtitle">18-Month Program</span> • <span id="current-date-text">Today</span></p>
+            </div>
+            
+            <div class="relative flex items-center bg-blue-700 rounded-xl px-2 py-1.5 border border-blue-500 shadow-inner">
+                <i class="fa-solid fa-earth-americas text-xs text-blue-200 mr-1.5 pl-1"></i>
+                <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer pr-1">
+                    <option value="en" class="text-gray-800 font-semibold">ENGLISH</option>
+                    <option value="ms" class="text-gray-800 font-semibold">MALAY</option>
+                    <option value="id" class="text-gray-800 font-semibold">INDONESIA</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 max-w-md mx-auto w-full space-y-5">
+
+        <section id="tab-dashboard" class="space-y-5">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-400 font-medium uppercase tracking-wider" id="txt-current-rate">Current Attendance</p>
+                    <h2 class="text-3xl font-black text-gray-900 mt-1" id="attendance-rate">0%</h2>
+                    <p class="text-xs text-green-500 font-medium mt-1" id="attendance-summary">No records yet</p>
+                </div>
+                <div class="relative w-20 h-20 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle cx="40" cy="40" r="34" stroke-width="6" stroke="#f3f4f6" fill="transparent" />
+                        <circle cx="40" cy="40" r="34" stroke-width="6" stroke="#2563eb" fill="transparent" 
+                                stroke-dasharray="213.6" stroke-dashoffset="213.6" id="progress-circle" stroke-linecap="round"/>
+                    </svg>
+                    <span class="absolute text-sm font-bold text-blue-600" id="circle-text">0%</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center space-y-4">
+                <p class="text-sm font-bold text-gray-700 flex items-center justify-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-green-500 animate-ping"></span>
+                    <span id="txt-mark-today">Mark TODAY'S Attendance:</span>
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="markToday('Present')" class="bg-green-500 text-white font-bold py-3 px-4 rounded-xl shadow-sm flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-circle-check text-xl"></i>
+                        <span class="text-sm btn-status-present">Present</span>
+                    </button>
+                    <button onclick="markToday('Late')" class="bg-yellow-500 text-white font-bold py-3 px-4 rounded-xl shadow-sm flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-clock text-xl"></i>
+                        <span class="text-sm btn-status-late">Late</span>
+                    </button>
+                    <button onclick="markToday('Excused / MC')" class="bg-blue-500 text-white font-bold py-3 px-4 rounded-xl shadow-sm flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-file-medical text-xl"></i>
+                        <span class="text-sm btn-status-mc">Excused / MC</span>
+                    </button>
+                    <button onclick="markToday('Absent')" class="bg-red-500 text-white font-bold py-3 px-4 rounded-xl shadow-sm flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-circle-xmark text-xl"></i>
+                        <span class="text-sm btn-status-absent">Absent</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                <p class="text-sm font-bold text-gray-700">
+                    <i class="fa-solid fa-calendar-plus text-blue-500 mr-1"></i> <span id="txt-backdate-title">Insert Past Attendance:</span>
+                </p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1" id="txt-select-date">Select Date:</label>
+                        <input type="date" id="backdate-picker" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1" id="txt-select-status">Select Status:</label>
+                        <select id="backdate-status" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                            <option value="Present" id="opt-present">🟢 Present</option>
+                            <option value="Late" id="opt-late">🟡 Late</option>
+                            <option value="Excused / MC" id="opt-mc">🔵 Excused / MC</option>
+                            <option value="Absent" id="opt-absent">🔴 Absent</option>
+                        </select>
+                    </div>
+                    <button onclick="markBackdate()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl shadow-sm active:scale-95 transition text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> <span id="txt-save-btn">Save Past Record</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <span class="block text-xs font-semibold text-gray-400 lbl-present">Present</span>
+                    <span class="text-lg font-bold text-green-600" id="count-present">0</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <span class="block text-xs font-semibold text-gray-400 lbl-late">Late</span>
+                    <span class="text-lg font-bold text-yellow-600" id="count-late">0</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <span class="block text-xs font-semibold text-gray-400 lbl-mc">MC</span>
+                    <span class="text-lg font-bold text-blue-600" id="count-mc">0</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <span class="block text-xs font-semibold text-gray-400 lbl-absent">Absent</span>
+                    <span class="text-lg font-bold text-red-600" id="count-absent">0</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-history" class="hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800" id="txt-log-title">Attendance Log List</h3>
+                <button onclick="clearAllData()" class="text-xs text-red-500 font-medium hover:underline">
+                    <i class="fa-solid fa-trash-can mr-1"></i> <span id="txt-delete-all">Clear All</span>
+                </button>
+            </div>
+            <div id="log-container" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+                </div>
+        </section>
+
+    </main>
+
+    <nav class="bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 py-2 shadow-lg z-50 rounded-t-2xl">
+        <div class="flex justify-around max-w-md mx-auto">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 py-1 px-4 text-blue-600 font-semibold text-xs transition">
+                <i class="fa-solid fa-chart-simple text-xl"></i>
+                <span id="nav-txt-dash">Dashboard</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-1 py-1 px-4 text-gray-400 font-medium text-xs transition">
+                <i class="fa-solid fa-calendar-days text-xl"></i>
+                <span id="nav-txt-log">Logs</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Memastikan tetapan utama bermula dengan 'en' (English) jika tiada dalam simpanan
+        let currentLang = localStorage.getItem('kolej_lang') || 'en';
+
+        const languages = {
+            en: {
+                title: "College Attendance Log",
+                subtitle: "18-Month Program",
+                currentRate: "Current Attendance",
+                noRecord: "No records yet",
+                summaryText: "From a total of {x} days recorded.",
+                markToday: "Mark TODAY'S Attendance:",
+                backdateTitle: "Insert Past Attendance:",
+                selectDate: "Select Date:",
+                selectStatus: "Select Status:",
+                saveBtn: "Save Past Record",
+                logTitle: "Attendance Log List",
+                deleteAll: "Clear All",
+                dashNav: "Dashboard",
+                logNav: "Logs",
+                statusPresent: "Present",
+                statusLate: "Late",
+                statusMc: "Excused / MC",
+                statusAbsent: "Absent",
+                manualText: "Manual Entry",
+                recordedAt: "Recorded at",
+                alertToday: "TODAY'S attendance marked: ",
+                alertPast: "Record successfully saved for ",
+                alertEmptyDate: "Please select a date first!",
+                confirmDelete: "Are you sure you want to delete all attendance logs for this 18-month period?",
+                dateLocale: "en-US"
+            },
+            ms: {
+                title: "Log Kehadiran Kolej",
+                subtitle: "Program 18 Bulan",
+                currentRate: "Peratusan Semasa",
+                noRecord: "Tiada rekod lagi",
+                summaryText: "Dari keseluruhan {x} hari direkod.",
+                markToday: "Tanda Kehadiran HARI INI:",
+                backdateTitle: "Masukkan Rekod Hari Lepas:",
+                selectDate: "Pilih Tarikh:",
+                selectStatus: "Pilih Status:",
+                saveBtn: "Simpan Rekod Lepas",
+                logTitle: "Senarai Log Kehadiran",
+                deleteAll: "Padam Semua",
+                dashNav: "Dashboard",
+                logNav: "Rekod Log",
+                statusPresent: "Hadir",
+                statusLate: "Lewat",
+                statusMc: "Cuti / MC",
+                statusAbsent: "Ghaib",
+                manualText: "Kemasukan Manual",
+                recordedAt: "Direkod pada jam",
+                alertToday: "Kehadiran HARI INI bertanda: ",
+                alertPast: "Rekod berjaya disimpan untuk tarikh ",
+                alertEmptyDate: "Sila pilih tarikh terlebih dahulu!",
+                confirmDelete: "Adakah anda pasti nak padam semua log kehadiran sepanjang 18 bulan ini?",
+                dateLocale: "ms-MY"
+            },
+            id: {
+                title: "Log Kehadiran Kuliah",
+                subtitle: "Program 18 Bulan",
+                currentRate: "Persentase Saat Ini",
+                noRecord: "Belum ada catatan",
+                summaryText: "Dari total {x} hari yang tercatat.",
+                markToday: "Isi Kehadiran HARI INI:",
+                backdateTitle: "Masukkan Catatan Masa Lalu:",
+                selectDate: "Pilih Tanggal:",
+                selectStatus: "Pilih Status:",
+                saveBtn: "Simpan Catatan Lalu",
+                logTitle: "Daftar Log Kehadiran",
+                deleteAll: "Hapus Semua",
+                dashNav: "Dashboard",
+                logNav: "Catatan Log",
+                statusPresent: "Hadir",
+                statusLate: "Terlambat",
+                statusMc: "Izin / Sakit",
+                statusAbsent: "Alpa / Absen",
+                manualText: "Input Manual",
+                recordedAt: "Dicatat pada jam",
+                alertToday: "Kehadiran HARI INI dicatat: ",
+                alertPast: "Catatan berhasil disimpan untuk tanggal ",
+                alertEmptyDate: "Silakan pilih tanggal terlebih dahulu!",
+                confirmDelete: "Apakah Anda yakin ingin menghapus semua log kehadiran selama periode 18 bulan ini?",
+                dateLocale: "id-ID"
+            }
+        };
+
+        // Fungsi Tukar Bahasa melalui List Dropdown
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            localStorage.setItem('kolej_lang', currentLang);
+            applyLanguage();
+            updateDashboard();
+            renderLogs();
+        }
+
+        // Fungsi Guna Bahasa Dipilih Pada UI
+        function applyLanguage() {
+            const l = languages[currentLang];
+            document.getElementById('txt-title').innerText = l.title;
+            document.getElementById('txt-subtitle').innerText = l.subtitle;
+            document.getElementById('txt-current-rate').innerText = l.currentRate;
+            document.getElementById('txt-mark-today').innerText = l.markToday;
+            document.getElementById('txt-backdate-title').innerText = l.backdateTitle;
+            document.getElementById('txt-select-date').innerText = l.selectDate;
+            document.getElementById('txt-select-status').innerText = l.selectStatus;
+            document.getElementById('txt-save-btn').innerText = l.saveBtn;
+            document.getElementById('txt-log-title').innerText = l.logTitle;
+            document.getElementById('txt-delete-all').innerText = l.deleteAll;
+            document.getElementById('nav-txt-dash').innerText = l.dashNav;
+            document.getElementById('nav-txt-log').innerText = l.logNav;
+            document.getElementById('lang-select').value = currentLang;
+
+            // Tukar teks pada butang statik
+            document.querySelectorAll('.btn-status-present, .lbl-present').forEach(el => el.innerText = l.statusPresent);
+            document.querySelectorAll('.btn-status-late, .lbl-late').forEach(el => el.innerText = l.statusLate);
+            document.querySelectorAll('.btn-status-mc, .lbl-mc').forEach(el => el.innerText = l.statusMc);
+            document.querySelectorAll('.btn-status-absent, .lbl-absent').forEach(el => el.innerText = l.statusAbsent);
+
+            // Tukar teks pilihan dropdown status backdate
+            document.getElementById('opt-present').innerText = "🟢 " + l.statusPresent;
+            document.getElementById('opt-late').innerText = "🟡 " + l.statusLate;
+            document.getElementById('opt-mc').innerText = "🔵 " + l.statusMc;
+            document.getElementById('opt-absent').innerText = "🔴 " + l.statusAbsent;
+
+            // Set tarikh hari ini mengikut bahasa
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date-text').innerText = new Date().toLocaleDateString(l.dateLocale, options);
+        }
+
+        function switchTab(tabName) {
+            const dashboard = document.getElementById('tab-dashboard');
+            const history = document.getElementById('tab-history');
+            const navDash = document.getElementById('nav-dashboard');
+            const navHist = document.getElementById('nav-history');
+
+            if (tabName === 'dashboard') {
+                dashboard.classList.remove('hidden');
+                history.classList.add('hidden');
+                navDash.className = "flex flex-col items-center gap-1 py-1 px-4 text-blue-600 font-semibold text-xs";
+                navHist.className = "flex flex-col items-center gap-1 py-1 px-4 text-gray-400 font-medium text-xs";
+            } else {
+                dashboard.classList.add('hidden');
+                history.classList.remove('hidden');
+                navDash.className = "flex flex-col items-center gap-1 py-1 px-4 text-gray-400 font-medium text-xs";
+                navHist.className = "flex flex-col items-center gap-1 py-1 px-4 text-blue-600 font-semibold text-xs";
+                renderLogs();
+            }
+        }
+
+        function markToday(status) {
+            const l = languages[currentLang];
+            const today = new Date();
+            const dateString = today.toLocaleDateString('en-CA'); 
+            const timeString = today.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+            
+            saveToStorage(dateString, timeString, status);
+            alert(`${l.alertToday}${status}`);
+        }
+
+        function markBackdate() {
+            const l = languages[currentLang];
+            const dateInput = document.getElementById('backdate-picker').value;
+            const statusInput = document.getElementById('backdate-status').value;
+
+            if (!dateInput) {
+                alert(l.alertEmptyDate);
+                return;
+            }
+
+            const selectedDate = new Date(dateInput);
+            const dateString = selectedDate.toLocaleDateString('en-CA'); 
+
+            saveToStorage(dateString, "Manual", statusInput);
+            
+            const dateAlert = selectedDate.toLocaleDateString(l.dateLocale, { day: 'numeric', month: 'short', year: 'numeric' });
+            alert(`${l.alertPast}${dateAlert} -> ${statusInput}`);
+            
+            document.getElementById('backdate-picker').value = '';
+        }
+
+        function saveToStorage(dateKey, timeText, statusText) {
+            let records = JSON.parse(localStorage.getItem('kolej_attendance')) || {};
+            records[dateKey] = {
+                time: timeText,
+                status: statusText 
+            };
+            localStorage.setItem('kolej_attendance', JSON.stringify(records));
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const l = languages[currentLang];
+            const records = JSON.parse(localStorage.getItem('kolej_attendance')) || {};
+            const totalDays = Object.keys(records).length;
+
+            let present = 0, late = 0, mc = 0, absent = 0;
+
+            Object.values(records).forEach(r => {
+                if (r.status === 'Present') present++;
+                if (r.status === 'Late') late++;
+                if (r.status === 'Excused / MC') mc++;
+                if (r.status === 'Absent') absent++;
+            });
+
+            document.getElementById('count-present').innerText = present;
+            document.getElementById('count-late').innerText = late;
+            document.getElementById('count-mc').innerText = mc;
+            document.getElementById('count-absent').innerText = absent;
+
+            let rate = 0;
+            if (totalDays > 0) {
+                rate = Math.round(((present + late) / totalDays) * 100);
+            }
+
+            document.getElementById('attendance-rate').innerText = rate + '%';
+            document.getElementById('circle-text').innerText = rate + '%';
+            
+            if(totalDays > 0) {
+                document.getElementById('attendance-summary').innerText = l.summaryText.replace('{x}', totalDays);
+            } else {
+                document.getElementById('attendance-summary').innerText = l.noRecord;
+            }
+
+            const circle = document.getElementById('progress-circle');
+            const offset = 213.6 - (rate / 100) * 213.6;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function renderLogs() {
+            const l = languages[currentLang];
+            const container = document.getElementById('log-container');
+            const records = JSON.parse(localStorage.getItem('kolej_attendance')) || {};
+            container.innerHTML = '';
+
+            const sortedDates = Object.keys(records).sort().reverse(); 
+
+            if (sortedDates.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-400">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 block"></i>
+                        <p class="text-sm">${l.noRecord}</p>
+                    </div>`;
+                return;
+            }
+
+            sortedDates.forEach(dateId => {
+                const item = records[dateId];
+                let badgeColor = '';
+                let icon = '';
+                let displayStatus = '';
+
+                if (item.status === 'Present') { badgeColor = 'bg-green-100 text-green-700'; icon = 'fa-circle-check'; displayStatus = l.statusPresent; }
+                else if (item.status === 'Late') { badgeColor = 'bg-yellow-100 text-yellow-700'; icon = 'fa-clock'; displayStatus = l.statusLate; }
+                else if (item.status === 'Excused / MC') { badgeColor = 'bg-blue-100 text-blue-700'; icon = 'fa-file-medical'; displayStatus = l.statusMc; }
+                else { badgeColor = 'bg-red-100 text-red-700'; icon = 'fa-circle-xmark'; displayStatus = l.statusAbsent; }
+
+                const timeDisplay = item.time === "Manual" ? l.manualText : `${l.recordedAt} ${item.time}`;
+                
+                const logDate = new Date(dateId);
+                const dateDisplayText = logDate.toLocaleDateString(l.dateLocale, { day: 'numeric', month: 'short', year: 'numeric' });
+
+                container.innerHTML += `
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center">
+                        <div>
+                            <p class="text-sm font-bold text-gray-800">${dateDisplayText}</p>
+                            <p class="text-xs text-gray-400">${timeDisplay}</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${badgeColor}">
+                            <i class="fa-solid ${icon}"></i> ${displayStatus}
+                        </span>
+                    </div>`;
+            });
+        }
+
+        function clearAllData() {
+            const l = languages[currentLang];
+            if (confirm(l.confirmDelete)) {
+                localStorage.removeItem('kolej_attendance');
+                updateDashboard();
+                renderLogs();
+            }
+        }
+
+        // Run pertama kali semasa aplikasi dimuatkan
+        applyLanguage();
+        updateDashboard();
+    </script>
+</body>
+</html>
